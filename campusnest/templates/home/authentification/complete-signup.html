@@ -1,0 +1,168 @@
+{% extends "btp-sentinel/home/pages/auth/base_auth.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "BTP Sentinel — Configuration du profil" %}{% endblock %}
+
+{% block content %}
+
+<section class="flex min-h-screen items-center justify-center bg-[#F8F9FA] p-6">
+  <div class="flex w-full max-w-5xl flex-col items-start gap-16 md:flex-row">
+
+    {# ── Formulaire ── #}
+    <div class="flex-1">
+      <header class="mb-10">
+        <div class="mb-8 flex items-center gap-2">
+          <a href="{% url 'home:landing_page' %}">
+            <img src="{% static 'images/logo/logo.svg' %}" alt="BTP Sentinel" class="h-20" />
+          </a>
+        </div>
+        <h1 class="font-dm-serif mb-4 text-4xl">
+          {% trans "Configuration de votre profil" %}
+        </h1>
+        <p class="max-w-md leading-relaxed text-gray-500">
+          {% if is_social_signup %}
+            {% trans "Certaines informations ont été pré-remplies depuis Google. Vous pouvez les modifier." %}
+          {% else %}
+            {% trans "Complétez votre profil pour accéder à votre espace de travail." %}
+          {% endif %}
+        </p>
+      </header>
+
+      {# Erreurs globales Django #}
+      {% if form.non_field_errors %}
+        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+          {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form id="setup-form" method="POST" enctype="multipart/form-data" class="space-y-8">
+        {% csrf_token %}
+
+        {# Champ fichier — rendu invisible, déclenché par le bouton avatar #}
+        <div class="hidden">{{ form.profile_picture }}</div>
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+
+          {# Nom #}
+          <div class="space-y-2">
+            <label for="{{ form.last_name.id_for_label }}" class="custom-label">{% trans "Nom" %}</label>
+            {{ form.last_name }}
+            {% if form.last_name.errors %}
+              <p class="invalid-input-msg">{{ form.last_name.errors.0 }}</p>
+            {% endif %}
+            <p class="field-error invalid-input-msg hidden"></p>
+            {% if is_social_signup %}
+              <p class="text-xs text-gray-400">
+                {% trans "Tel qu'il apparaît sur votre compte Google. Vous pouvez le modifier." %}
+              </p>
+            {% endif %}
+          </div>
+
+          {# Prénom #}
+          <div class="space-y-2">
+            <label for="{{ form.first_name.id_for_label }}" class="custom-label">{% trans "Prénom" %}</label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}
+              <p class="invalid-input-msg">{{ form.first_name.errors.0 }}</p>
+            {% endif %}
+            <p class="field-error invalid-input-msg hidden"></p>
+            {% if is_social_signup %}
+              <p class="text-xs text-gray-400">
+                {% trans "Tel qu'il apparaît sur votre compte Google. Vous pouvez le modifier." %}
+              </p>
+            {% endif %}
+          </div>
+
+          <div class="space-y-2 select">
+            <label for="{{ form.country_of_residence.id_for_label }}" class="custom-label">
+              {% trans "Pays de résidence" %}
+            </label>
+            {{ form.country_of_residence }}
+            {% if form.country_of_residence.errors %}
+              <p class="invalid-input-msg">{{ form.country_of_residence.errors.0 }}</p>
+            {% endif %}
+            <p class="field-error invalid-input-msg hidden"></p>
+          </div>
+
+          <div class="space-y-2">
+            <label for="{{ form.city_of_residence.id_for_label }}" class="custom-label">
+              {% trans "Ville de résidence" %}
+            </label>
+            {{ form.city_of_residence }}
+            {% if form.city_of_residence.errors %}
+              <p class="invalid-input-msg">{{ form.city_of_residence.errors.0 }}</p>
+            {% endif %}
+          </div>
+
+        </div>
+
+        <div class="flex justify-end pt-4">
+          <button type="submit" class="btn-primary">
+            {% trans "Accéder à mon espace" %}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="group relative mx-auto pt-12 md:mx-0">
+
+      <div id="profile-avatar"
+          class="border-primary flex size-48 cursor-pointer items-center
+                  justify-center overflow-hidden rounded-full border-2"
+          role="img"
+          aria-label="Photo de profil">
+
+        {% if social_picture_url %}
+          <img id="avatar-preview"
+              src="{{ social_picture_url }}"
+              alt="Photo de profil"
+              class="h-full w-full object-cover"
+              crossorigin="anonymous" />
+        {% else %}
+          <img id="avatar-placeholder"
+              src="{% static 'images/landing-page/default-profile.png' %}"
+              alt="Photo de profil par défaut"
+              class="h-full w-full object-cover" />
+        {% endif %}
+      </div>
+
+      {# Bouton crayon — déclenche le file input #}
+      <div class="absolute right-3.5 bottom-3.5 flex items-center justify-center">
+        <button type="button"
+                id="avatar-edit-btn"
+                class="border-primary hover:bg-primary text-primary relative flex size-10
+                       items-center justify-center rounded-full border bg-white shadow-md
+                       transition-all duration-300 hover:scale-105 hover:text-white">
+            <svg width="14" height="14" viewBox="0 0 14 14"
+                 fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path d="M13.7725 3.14373C14.0758 2.84044 14.0758 2.33495 13.7725 2.04722L11.9528
+                     0.227468C11.665 -0.0758228 11.1596 -0.0758228 10.8563 0.227468L9.42536
+                     1.6506L12.3416 4.56687M0 11.0837V14H2.91626L11.5173 5.3912L8.60103
+                     2.47493L0 11.0837Z"></path>
+            </svg>
+          {# Input file caché DANS le bouton #}
+          <input id="profile-image-input"
+                 type="file"
+                 accept="image/*"
+                 class="absolute inset-0 opacity-0 cursor-pointer" />
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+{# Config JS — données passées au script #}
+<div id="js-config"
+     data-social-picture="{% if social_picture_url %}{{ social_picture_url }}{% endif %}"
+     data-is-social="{{ is_social_signup|yesno:'true,false' }}"
+     style="display:none"></div>
+
+{% endblock %}
+
+{% block js %}
+<script src="{% static 'js/auth/complete-signup.js' %}"></script>
+{% endblock %}

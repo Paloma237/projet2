@@ -1,0 +1,176 @@
+{% extends "btp-sentinel/home/pages/auth/base_auth.html" %}
+{% load static i18n %}
+  {% block title %}{% trans "BTP Sentinel - Page d'inscription" %} {% endblock %}
+
+{% block content %}
+  <main class="flex min-h-screen">
+
+    <section class="bg-primary text-primary-foreground relative hidden w-[42%] flex-col p-12 lg:flex overflow-hidden sticky top-0 h-screen">
+      <div class="flex items-center gap-2">
+        <span class="font-jakarta text-2xl font-bold tracking-tight">
+          <a href="{% url 'home:landing_page' %}"> BTP Sentinel </a>
+        </span>
+      </div>
+      <div class="z-4 flex flex-1 flex-col items-center justify-center space-y-6">
+        <h1 class="font-dm-serif text-4xl leading-tight">
+          {% blocktrans %} "Votre projet au pays, avec la sérénité d'ici." {% endblocktrans %}
+        </h1>
+        <p class="font-jakarta max-w-sm leading-relaxed opacity-80">
+         {% blocktrans %} Suivez vos chantiers en temps réel, gérez vos budgets et sécurisez
+          vos investissements immobiliers en Afrique.{% endblocktrans %}
+        </p>
+      </div>
+      <div class="absolute right-0 bottom-0">
+          <svg class="w-62.5 text-gray-400" viewBox="0 0 187 209" fill="currentColor"
+               xmlns="http://www.w3.org/2000/svg">
+              <path d="M254.719 113.478C254.719 118.696 250.578 121.85 245.451 121.85C242.288 121.85 239.78 120.328 237.598 118.153L131.174 21.5195C129.979 20.3229 128.667 19.887 127.252 19.887C125.94 19.887 124.74 20.3229 123.437 21.5195L17.1208 118.153C14.8318 120.328 12.3242 121.85 9.26758 121.85C4.14529 121.85 0 118.696 0 113.478C0 110.218 1.20032 108.154 3.27063 106.304L41.0016 72.0672V7.82401C41.0016 3.04241 44.0536 0 48.8502 0H63.133C67.8226 0 71.0933 3.04241 71.0933 7.82401V44.7828L114.277 5.43089C118.092 1.84585 122.781 0.111309 127.359 0.111309C131.942 0.111309 136.52 1.85049 140.447 5.43553L251.448 106.304C253.411 108.154 254.719 110.218 254.719 113.478ZM223.534 204.676C223.534 219.786 214.373 228.594 199.002 228.594H154.836V151.304C154.836 146.305 151.459 143.049 146.444 143.049H107.95C102.934 143.049 99.6637 146.305 99.6637 151.304V228.594H55.6101C40.2386 228.594 31.185 219.786 31.185 204.676V125.11L123.763 41.9538C124.963 40.8685 126.271 40.3259 127.578 40.3259C128.778 40.3259 129.979 40.8685 131.286 42.0651L223.534 125.653V204.676Z"
+                    fill="#1C4D38"></path>
+          </svg>
+      </div>
+    </section>
+
+    <section class="flex w-full flex-1 flex-col items-center justify-center px-6 py-12 lg:px-20">
+      <div class="w-full max-w-120 space-y-6">
+
+        <header class="space-y-2">
+          <h2 class="font-dm-serif text-3xl leading-tight text-neutral-700">
+            {% trans "Créez votre compte BTP Sentinel" %}
+          </h2>
+          <p class="font-jakarta max-w-lg text-lg text-gray-500">
+            {% trans "Rejoignez la communauté qui construit l'Afrique en toute confiance." %}
+          </p>
+        </header>
+
+        {# Bouton Google #}
+        <div class="space-y-8">
+          {% include "btp-sentinel/home/pages/auth/social_account.html" with label="S'inscrire avec Google" %}
+          <div class="relative flex items-center">
+            <div class="grow border-t border-gray-300"></div>
+            <span class="font-jakarta mx-4 shrink text-sm text-neutral-500">ou</span>
+            <div class="grow border-t border-gray-300"></div>
+          </div>
+        </div>
+
+        {# Erreurs globales Django #}
+        {% if form.non_field_errors %}
+          <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+            {% for error in form.non_field_errors %}
+              <p>{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <form class="space-y-6" method="POST" action="{% url 'auth:register' %}" novalidate>
+          {% csrf_token %}
+
+          <div class="space-y-3">
+
+            {# Email #}
+            <div>
+              <label for="email" class="custom-label">{% trans "Email" %}</label>
+              {{ form.email }}
+              {# Erreur Django (soumission backend) #}
+              {% if form.email.errors %}
+                <p class="invalid-input-msg">{{ form.email.errors.0 }}</p>
+              {% endif %}
+              {# Erreur JS (validation frontend) — cachée par défaut #}
+              <p id="email-error" class="invalid-input-msg" style="display:none;"></p>
+            </div>
+
+            {# Mot de passe #}
+            <div>
+              <label for="user-password" class="custom-label">{% trans "Mot de passe" %}</label>
+              {# Wrapper relatif pour positionner les icônes #}
+              <div class="relative">
+                {{ form.password }}
+                {# Icône "voir" — visible par défaut #}
+                  <svg id="see-icon"
+                       class="absolute top-1/2 right-2 size-5 -translate-y-1/2 cursor-pointer text-gray-400"
+                       viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                       xmlns="http://www.w3.org/2000/svg">
+                      <path d="m15 18-.722-3.25"></path>
+                      <path d="M2 8a10.645 10.645 0 0 0 20 0"></path>
+                      <path d="m20 15-1.726-2.05"></path>
+                      <path d="m4 15 1.726-2.05"></path>
+                      <path d="m9 18 .722-3.25"></path>
+                  </svg>
+                {# Icône "masquer" — cachée par défaut #}
+                  <svg id="hide-icon"
+                       class="absolute top-1/2 right-2 size-5 -translate-y-1/2 cursor-pointer text-gray-400 hidden"
+                       xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
+                      <circle cx="12" cy="12" r="3" />
+                  </svg>
+              </div>
+              {% if form.password.errors %}
+                <p class="invalid-input-msg">{{ form.password.errors.0 }}</p>
+              {% endif %}
+              <p id="password-error" class="invalid-input-msg" style="display:none;"></p>
+            </div>
+
+            {# Confirmation mot de passe #}
+            <div>
+              <label for="confirm-password" class="custom-label">
+                {% trans "Confirmer le mot de passe" %}
+              </label>
+              <div class="relative">
+                {{ form.password_confirm }}
+                  <svg id="confirm-see-icon"
+                       class="absolute top-1/2 right-2 size-5 -translate-y-1/2 cursor-pointer text-gray-400"
+                       viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                       xmlns="http://www.w3.org/2000/svg">
+                      <path d="m15 18-.722-3.25"></path>
+                      <path d="M2 8a10.645 10.645 0 0 0 20 0"></path>
+                      <path d="m20 15-1.726-2.05"></path>
+                      <path d="m4 15 1.726-2.05"></path>
+                      <path d="m9 18 .722-3.25"></path>
+                  </svg>
+                  <svg id="confirm-hide-icon"
+                       class="absolute top-1/2 right-2 size-5 -translate-y-1/2 cursor-pointer text-gray-400 hidden"
+                       xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
+                      <circle cx="12" cy="12" r="3" />
+                  </svg>
+              </div>
+              {% if form.password_confirm.errors %}
+                <p class="invalid-input-msg">{{ form.password_confirm.errors.0 }}</p>
+              {% endif %}
+              <p id="confirm-error" class="invalid-input-msg" style="display:none;"></p>
+            </div>
+
+          </div>
+
+          <button type="submit" class="btn-primary w-full text-base">
+            {% trans "Continuer" %}
+          </button>
+        </form>
+
+        <p class="font-jakarta text-center text-sm text-gray-500">
+          {% trans "Déjà un compte ?" %}
+          <a href="{% url 'auth:login' %}" class="font-bold text-gray-700 hover:underline">
+            {% trans "Se connecter" %}
+          </a>
+        </p>
+
+        <footer class="text-center">
+          <p class="font-jakarta text-sm leading-relaxed text-gray-500">
+            {% trans "En continuant, vous reconnaissez avoir compris et accepté les" %}
+            <a href="#" class="font-bold text-gray-600 hover:underline">{% trans "Conditions générales" %}</a>
+            {% trans "et la" %}
+            <a href="#" class="font-bold text-gray-600 hover:underline">{% trans "Politique de confidentialité" %}</a>.
+          </p>
+        </footer>
+
+      </div>
+    </section>
+
+  </main>
+{% endblock %}
+
+{% block js %}
+<script src="{% static 'js/auth/signup/auth-signup.js' %}"></script>
+{% endblock %}

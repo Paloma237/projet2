@@ -1,0 +1,73 @@
+{% comment %} Remplace la section "Chambres disponibles" dans ton accueil.html existant. Colle ce bloc à l'endroit où tu affiches actuellement les chambres. {% endcomment %}
+
+<section class="mx-auto max-w-6xl px-4 py-12">
+  <!-- En-tête section -->
+  <div class="mb-8 flex items-end justify-between">
+    <div>
+      <div class="bg-secondary/20 text-primary mb-3 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold tracking-wide uppercase">🏘️ Cités universitaires</div>
+      <h2 class="font-heading text-primary text-3xl font-bold">Chambres disponibles</h2>
+      <p class="mt-1 text-gray-500">Les dernières cités publiées sur la plateforme.</p>
+    </div>
+    <a href="{% url 'core:liste_chambres' %}" class="text-primary hover:text-primary/70 hidden text-sm font-semibold transition-colors sm:block">Voir tout →</a>
+  </div>
+
+  {% if cites %}
+  <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {% for cite in cites %}
+    <a
+      href="{% url 'core:detail_cite' cite.pk %}"
+      class="group hover:border-secondary/40 block overflow-hidden rounded-2xl border border-gray-100 bg-white transition-all duration-300 hover:shadow-xl"
+    >
+      <!-- Photo principale de la cité -->
+      <div class="from-primary/10 to-secondary/20 relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br">
+        {% with cite.photo_cite.all as photos %} {% for p in photos %}{% if p.principale %}
+        <img src="{{ p.image.url }}" alt="{{ cite.nom }}" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        {% endif %}{% endfor %} {% comment %}Fallback : première photo si aucune principale{% endcomment %} {% if not photos %}
+        <span class="text-5xl opacity-30">🏘️</span>
+        {% endif %} {% endwith %}
+
+        <!-- Nb de chambres dispo -->
+        <span class="bg-secondary text-primary absolute top-3 right-3 rounded-full px-3 py-1 text-xs font-bold shadow">{{ cite.chambres.count }} chambre{{ cite.chambres.count|pluralize }}</span>
+      </div>
+
+      <!-- Infos -->
+      <div class="p-5">
+        <h3 class="group-hover:text-primary mb-1 truncate text-base font-semibold text-gray-900 transition-colors">{{ cite.nom }}</h3>
+        <p class="mb-3 text-sm text-gray-400">📍 {{ cite.quartier }}, {{ cite.ville }}</p>
+        {% if cite.description %}
+        <p class="mb-4 line-clamp-2 text-xs leading-relaxed text-gray-500">{{ cite.description }}</p>
+        {% endif %}
+        <div class="flex items-center justify-between border-t border-gray-100 pt-3">
+          <div class="flex items-center gap-2">
+            <div class="bg-secondary/30 text-primary flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold">{{ cite.proprietaire.username|first|upper }}</div>
+            <span class="text-xs text-gray-400">{{ cite.proprietaire.username }}</span>
+          </div>
+          <span class="text-primary inline-block text-sm font-semibold transition-transform group-hover:translate-x-1">Voir les chambres →</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- Lien mobile -->
+  <div class="mt-8 text-center sm:hidden">
+    <a href="{% url 'core:liste_chambres' %}" class="text-primary text-sm font-semibold">Voir tout →</a>
+  </div>
+
+  {% else %}
+  <!-- État vide -->
+  <div class="py-20 text-center">
+    <span class="mb-4 block text-6xl">🏠</span>
+    <p class="mb-2 text-lg font-medium text-gray-500">Aucune chambre disponible pour l'instant.</p>
+    {% if user.is_authenticated %}
+    <a href="{% url 'core:creer_cite' %}" class="bg-primary hover:bg-primary/90 mt-4 inline-block rounded-xl px-6 py-3 text-sm font-semibold text-white transition-colors">
+      📋 Publier votre première chambre →
+    </a>
+    {% else %}
+    <a href="{% url 'inscription_proprietaire' %}" class="bg-primary hover:bg-primary/90 mt-4 inline-block rounded-xl px-6 py-3 text-sm font-semibold text-white transition-colors">
+      Vous êtes propriétaire ? Publiez votre première chambre →
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>

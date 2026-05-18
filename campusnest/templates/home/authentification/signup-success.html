@@ -1,0 +1,67 @@
+{% extends "btp-sentinel/home/pages/authentification/base_authentification.html" %}
+{% load static i18n %}
+  {% block title %}BTP Sentinel - Inscription réussie {% endblock %}
+
+{% block content %}
+  <main
+    class="flex items-center justify-center h-screen bg-[#F9F9F9] px-6 py-12 antialiased"
+  >
+    <div
+      class="flex w-full max-w-6xl flex-col justify-center gap-12 md:flex-row"
+    >
+      <section class="flex flex-col items-start space-y-8 lg:w-1/2">
+        <div
+          class="flex w-full items-center justify-center gap-2 md:justify-start"
+        >
+          <a href="{% url 'home:landing_page' %}">
+          <img
+            src="{% static 'images/logo/logo.svg' %}"
+            alt="BTP Sentinel"
+            class="h-10 md:h-12"
+          />
+          </a>
+        </div>
+
+        <div class="mx-auto flex grow flex-col justify-center gap-4">
+          <div class="space-y-4">
+            <h1
+              class="font-dm-serif text-3xl leading-tight text-neutral-700 lg:text-4xl"
+            >
+             {% blocktrans %} Félicitations ! <br/>
+              Votre compte est créé.{% endblocktrans %} 
+            </h1>
+            <p class="font-jakarta max-w-lg text-neutral-700">
+             {% blocktrans %} Commençons par configurer votre profil pour une expérience
+              personnalisée. Votre tableau de bord de surveillance est presque
+              prêt.{% endblocktrans %} 
+            </p>
+          </div>
+
+          <div class="flex items-center gap-8">
+            <a
+              href="{% url 'dashboard:welcome_page' %}"
+              class="font-jakarta text-primary hover:text-primary-accent font-semibold transition-colors duration-400 ease-in-out text-sm md:text-base"
+            >
+              {% trans "Plus tard" %}
+            </a>
+            <a href="{% url 'authentification:complete_signup' %}">
+              <button class="btn-primary">{% trans "Configurer mon profil" %}</button>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="hidden md:block">
+        <div class="overflow-hidden">
+          <img
+            src="{% static 'images/authentification/success-illust.svg' %}"
+            alt="Modern Architecture"
+            class="max-w-60 lg:max-w-76"
+          />
+        </div>
+      </section>
+    </div>
+  </main>
+{% endblock %}
+
+

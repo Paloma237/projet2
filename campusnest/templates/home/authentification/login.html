@@ -1,0 +1,137 @@
+{% extends "btp-sentinel/home/pages/auth/base_auth.html" %}
+{% load static i18n %}
+  {% block title %}{% trans "BTP Sentinel - Page de connexion" %}{% endblock %}
+
+{% block content %}
+  <main class="flex min-h-screen">
+    <section class="bg-secondary-accent text-primary-foreground relative hidden w-[42%] flex-col p-12 lg:flex overflow-hidden sticky top-0 h-screen">
+      <div class="flex items-center gap-2">
+        <span class="font-jakarta text-2xl font-bold tracking-tight">
+          <a href="{% url 'home:landing_page' %}"> {% trans "BTP Sentinel" %} </a>
+        </span>
+      </div>
+
+      <div class="z-4 flex flex-1 flex-col justify-center space-y-6">
+        <h1 class="font-dm-serif text-4xl leading-tight">
+          {% blocktrans %} "Retrouvez votre projet, en toute confiance." {% endblocktrans %}
+        </h1>
+        <p class="font-jakarta max-w-sm leading-relaxed">
+          {% trans "Votre projet vous attend. Reprenez là où vous vous êtes arrêté." %}
+        </p>
+      </div>
+
+      <div class="absolute right-0 bottom-0">
+          <svg class="text-secondary-icon size-64" viewBox="0 0 205 228" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M223.333 196.533H191.173L128.64 8.93334C125.067 -3.57332 107.2 -3.57332 103.627 8.93334L41.0933 196.533H8.93333C3.57333 196.533 0 200.107 0 205.467V223.333C0 228.693 3.57333 232.267 8.93333 232.267H223.333C228.693 232.267 232.267 228.693 232.267 223.333V205.467C232.267 200.107 228.693 196.533 223.333 196.533ZM107.2 53.6H125.067L137.573 89.3333H96.48L107.2 53.6ZM83.9733 125.067H148.293L160.8 160.8H71.4667L83.9733 125.067Z"
+                    fill="currentColor"></path>
+          </svg>
+      </div>
+    </section>
+
+    <section class="flex w-full flex-1 flex-col items-center justify-center px-6 py-12 lg:px-20">
+      <div class="w-full max-w-140 space-y-6">
+        <header class="space-y-2">
+          <h2 class="font-dm-serif text-2xl md:text-3xl leading-tight text-neutral-700">
+            {% trans "Connectez vous à votre espace de travail" %}
+          </h2>
+          <p class="font-jakarta max-w-lg text-base md:text-lg text-gray-500">
+            {% trans "Rejoignez la communauté qui construit l'Afrique en toute confiance." %}
+          </p>
+        </header>
+
+        <div class="space-y-4">
+          {% include "btp-sentinel/home/pages/auth/social_account.html" with label="Se connecter avec Google" %}
+          <div class="relative flex items-center">
+            <div class="grow border-t border-gray-300"></div>
+            <span class="font-jakarta mx-4 shrink text-sm text-neutral-500">ou</span>
+            <div class="grow border-t border-gray-300"></div>
+          </div>
+        </div>
+
+        {% if form.non_field_errors %}
+          <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+            {% for error in form.non_field_errors %}
+              <p>{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <form class="space-y-12" method="POST" action="" novalidate id="login-form">
+          {% csrf_token %}
+
+          <div class="space-y-3">
+            <div>
+              <label for="email" class="custom-label">{% trans "Email" %}</label>
+              {{ form.email }}
+              {% if form.email.errors %}
+                <p class="invalid-input-msg">{{ form.email.errors.0 }}</p>
+              {% endif %}
+              <p id="email-helper" class="text-xs text-gray-400">
+              {% blocktrans %} Utilisez l'adresse mail de votre organisation afin de faciliter
+                la collaboration entre différents intervenants.  {% endblocktrans %}
+              </p>
+            </div>
+
+            <div>
+              <label for="user-password" class="custom-label">{% trans "Mot de passe" %}</label>
+              <div class="relative">
+                {{ form.password }}
+                  <svg id="hide-icon"
+                       class="absolute top-1/2 right-2 size-5 -translate-y-1/2 text-gray-400 cursor-pointer hidden"
+                       xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
+                      <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg id="see-icon"
+                       class="absolute top-1/2 right-2 size-5 -translate-y-1/2 text-gray-400 cursor-pointer"
+                       viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                       stroke-linecap="round" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round">
+                      <path d="m15 18-.722-3.25"></path>
+                      <path d="M2 8a10.645 10.645 0 0 0 20 0"></path>
+                      <path d="m20 15-1.726-2.05"></path>
+                      <path d="m4 15 1.726-2.05"></path>
+                      <path d="m9 18 .722-3.25"></path>
+                  </svg>
+              </div>
+              {% if form.password.errors %}
+                <p class="invalid-input-msg">{{ form.password.errors.0 }}</p>
+              {% endif %}
+            </div>
+
+            <div class="flex justify-end">
+              <a href="{% url 'auth:password_reset_request' %}"
+                class="font-jakarta text-sm text-primary hover:underline">
+                {% trans "Mot de passe oublié ?" %}
+              </a>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary w-full text-base">
+            {% trans "Continuer" %}
+          </button>
+        </form>
+
+        <p class="font-jakarta text-center text-sm text-gray-500">
+          {% trans "Pas encore de compte ?" %}
+          <a href="{% url 'auth:register' %}" class="font-bold text-gray-700 hover:underline">
+            {% trans "S'inscrire" %}
+          </a>
+        </p>
+
+        <footer class="text-center">
+          <p class="font-jakarta text-sm leading-relaxed text-gray-500">
+            {% trans "En continuant, vous reconnaissez avoir compris et accepté les" %}
+            <a href="#" class="font-bold text-gray-600 hover:underline">{% trans "Conditions générales" %}</a>
+            {% trans "et la" %}
+            <a href="#" class="font-bold text-gray-600 hover:underline">{% trans "Politique de confidentialité" %}</a>.
+          </p>
+        </footer>
+      </div>
+    </section>
+  </main>
+{% endblock %}
+
+{% block js %}
+<script src="{% static 'js/auth/login/auth-login.js' %}"></script>
+{% endblock %}

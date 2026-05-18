@@ -1,0 +1,181 @@
+{% extends 'base.html' %} {% load static %} {% block title %}Inscription — CampusNest{% endblock %} {% block navbar %}{% endblock %} {% block footer %}{% endblock %} {% block content %}
+<div class="bg-gray-200">
+  <div class="container mx-auto flex min-h-screen max-w-6xl rounded-2xl border-2 ">
+    <!-- ═══════════════════════════════════════
+       PANNEAU GAUCHE  —  dynamique selon rôle
+  ═══════════════════════════════════════ -->
+    <div id="side-panel" class="bg-primary relative hidden overflow-hidden transition-all duration-700 lg:flex lg:w-2/5">
+      <div class="absolute top-10 left-10 h-64 w-64 rounded-full bg-white opacity-5 blur-3xl"></div>
+      <div class="absolute right-5 bottom-10 h-80 w-80 rounded-full bg-white opacity-5 blur-3xl"></div>
+
+      <div class="relative z-10 flex w-full flex-col justify-between p-12 text-white">
+        <a href="{% url 'users:accueil' %}" class="flex items-center gap-3">
+          <span class="text-3xl">🏠</span>
+          <div>
+            <p class="text-xl font-bold">CampusNest</p>
+            <p id="side-subtitle" class="text-secondary text-xs">IUT-FV Bandjoun</p>
+          </div>
+        </a>
+
+        <div>
+          <span id="side-badge" class="mb-4 inline-block rounded-full bg-amber-400 px-3 py-1 text-xs font-bold tracking-wider text-gray-900 uppercase">Espace Étudiant</span>
+          <h1 id="side-title" class="font-heading mb-4 text-4xl leading-tight font-bold xl:text-5xl">
+            Rejoignez des centaines
+            <br />
+            d'étudiants
+          </h1>
+          <p id="side-desc" class="text-secondary text-base leading-relaxed">Créez votre compte et accédez à toutes les chambres disponibles autour de l'IUT-FV en quelques secondes.</p>
+        </div>
+
+        <p class="text-xs text-secondary">IUT de Fotso Victor — Bandjoun · Stage GL 2026</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+       PANNEAU DROIT  —  formulaire unique
+  ═══════════════════════════════════════ -->
+    <div class="flex w-full items-center justify-center bg-gray-50 px-6 py-12 lg:w-3/5">
+      <div class="w-full max-w-lg">
+        <!-- Logo mobile -->
+        <a href="{% url 'users:accueil' %}" class="mb-8 flex items-center gap-2 lg:hidden">
+          <span class="text-2xl">🏠</span>
+          <span class="text-primary text-lg font-bold">CampusNest</span>
+        </a>
+
+        <h2 class="font-heading mb-1 text-4xl font-bold text-gray-900">Créer un compte</h2>
+        <p class="mb-6 text-sm text-gray-500">Choisissez votre type de compte.</p>
+
+        <!-- ── Sélecteur de rôle ── -->
+        <div class="mb-8 flex rounded-xl border border-gray-200 bg-white p-1 shadow-sm">
+          <button
+            type="button"
+            id="btn-etudiant"
+            onclick="switchRole('client')"
+            class="bg-primary flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white shadow transition-all duration-300"
+          >
+            🎓 Étudiant
+          </button>
+          <button
+            type="button"
+            id="btn-proprietaire"
+            onclick="switchRole('proprietaire')"
+            class="flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-gray-500 transition-all duration-300 hover:text-gray-700"
+          >
+            🏢 Propriétaire
+          </button>
+        </div>
+
+        <!-- Erreurs globales -->
+        {% if errors %}
+        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4">
+          <ul class="space-y-1 text-sm text-red-600">
+            {% for err in errors %}
+            <li>• {{ err }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <!-- ══════════════════════════════
+           FORMULAIRE UNIQUE
+      ══════════════════════════════ -->
+        <form method="POST" action="{% url 'users:inscription' %}" class="space-y-4">
+          {% csrf_token %}
+
+          <!-- Rôle transmis en hidden -->
+          <input type="hidden" name="role" id="role-input" value="{{ form_data.role|default:'client' }}" />
+
+          <!-- ── [PROPRIÉTAIRE] Nom complet ── -->
+         
+  
+          <!-- Email -->
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-gray-700">Adresse e-mail</label>
+            <input type="email" name="email" placeholder="vous@iutfv.cm" value="{{ form_data.email|default:'' }}" required class="input-field" />
+            {% if field_errors.email %}
+            <p class="mt-1 text-xs text-red-500">{{ field_errors.email }}</p>
+            {% endif %}
+          </div>
+          <!-- ── [ÉTUDIANT] Filière + Niveau ── -->
+          <!-- Mot de passe -->
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-gray-700">Mot de passe</label>
+            <input type="password" name="password1" placeholder="••••••••••" required class="input-field" />
+            {% if field_errors.password1 %}
+            <p class="mt-1 text-xs text-red-500">{{ field_errors.password1 }}</p>
+            {% endif %}
+          </div>
+
+          <!-- Confirmation -->
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-gray-700">Confirmer le mot de passe</label>
+            <input type="password" name="password2" placeholder="••••••••••" required class="input-field" />
+            {% if field_errors.password2 %}
+            <p class="mt-1 text-xs text-red-500">{{ field_errors.password2 }}</p>
+            {% endif %}
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn-primary mt-2">Créer mon compte étudiant</button>
+        </form>
+
+        <p class="mt-6 text-center text-sm text-gray-500">
+          Déjà un compte ?
+          <a href="{% url 'users:connexion' %}" class="text-primary font-semibold hover:text-secondary">Se connecter</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCRIPT — bascule entre rôles
+═══════════════════════════════════════ -->
+<script>
+  const ROLE_CONFIG = {
+    client: {
+      gradient: 'linear-gradient(135deg, #1A2517 0%, #1A2517 0%)',
+      badge: 'Espace Étudiant',
+      title: "Rejoignez des centaines<br>d'étudiants",
+      desc: "Créez votre compte et accédez à toutes les chambres disponibles autour de l'IUT-FV en quelques secondes.",
+      btnLabel: 'Créer mon compte étudiant',
+    },
+    proprietaire: {
+      gradient: 'linear-gradient(135deg, #1A2517 0%, #1A2517 100%, #ACC8A2 100%)',
+      badge: 'Espace Propriétaire',
+      title: 'Publiez vos chambres,<br>trouvez vos locataires',
+      desc: 'Gérez vos cités et chambres en ligne, recevez des réservations et des paiements Mobile Money directement.',
+      btnLabel: 'Créer mon compte propriétaire',
+    },
+  };
+
+  function switchRole(role) {
+    const cfg = ROLE_CONFIG[role];
+    const isClient = role === 'client';
+
+    document.getElementById('role-input').value = role;
+    document.getElementById('side-panel').style.background = cfg.gradient;
+    document.getElementById('side-badge').textContent = cfg.badge;
+    document.getElementById('side-title').innerHTML = cfg.title;
+    document.getElementById('side-desc').textContent = cfg.desc;
+    document.getElementById('submit-btn').textContent = cfg.btnLabel;
+
+    document.getElementById('fields-etudiant').classList.toggle('hidden', !isClient);
+    document.getElementById('field-nom-complet').classList.toggle('hidden', isClient);
+
+    const btnEtu = document.getElementById('btn-etudiant');
+    const btnProp = document.getElementById('btn-proprietaire');
+
+    [btnEtu, btnProp].forEach((b) => b.classList.remove('bg-primary', 'text-white', 'shadow', 'text-gray-500', 'hover:text-gray-700'));
+    if (isClient) {
+      btnEtu.classList.add('bg-primary', 'text-white', 'shadow');
+      btnProp.classList.add('text-gray-500', 'hover:text-gray-700');
+    } else {
+      btnProp.classList.add('bg-primary', 'text-white', 'shadow');
+      btnEtu.classList.add('text-gray-500', 'hover:text-gray-700');
+    }
+  }
+
+  // Restaure l'onglet actif si la page revient avec des erreurs
+  document.addEventListener('DOMContentLoaded', () => switchRole(document.getElementById('role-input').value || 'client'));
+</script>
+{% endblock %}

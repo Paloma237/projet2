@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+{% block title %}{{ chambre.titre }} — CampusNest{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-12">
+
+  <!-- Fil d'Ariane -->
+  <nav class="text-sm text-gray-400 mb-8 flex items-center gap-2">
+    <a href="{% url 'accueil' %}" class="hover:text-primary transition-colors">Accueil</a>
+    <span class="text-gray-300">/</span>
+    <a href="{% url 'liste_chambres' %}" class="hover:text-primary transition-colors">Logements</a>
+    <span class="text-gray-300">/</span>
+    <span class="text-primary font-medium">{{ chambre.titre }}</span>
+  </nav>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+
+    <!-- ═══════════════════════════════════
+         Colonne principale
+    ════════════════════════════════════ -->
+    <div class="lg:col-span-2">
+
+      <!-- Photo principale -->
+      <div class="w-full h-80 bg-gradient-to-br from-primary/10 to-secondary/30
+                  rounded-2xl flex items-center justify-center overflow-hidden mb-4 relative">
+        {% with chambre.photo_chambre.first as photo %}
+          {% if photo %}
+            <img src="{{ photo.image.url }}" alt="{{ chambre.titre }}"
+                 class="w-full h-full object-cover" />
+          {% else %}
+            <span class="text-8xl opacity-20">🏠</span>
+          {% endif %}
+        {% endwith %}
+        <!-- Badge statut sur la photo -->
+        <span class="absolute bottom-4 left-4 bg-secondary text-primary text-xs font-bold
+                     px-3 py-1.5 rounded-full shadow-md">
+          {{ chambre.get_statut_display }}
+        </span>
+        <span class="absolute bottom-4 right-4 bg-primary/80 backdrop-blur-sm text-white
+                     text-xs font-semibold px-3 py-1.5 rounded-full">
+          {{ chambre.get_type_chambre_display }}
+        </span>
+      </div>
+
+      <!-- Galerie secondaire -->
+      {% if chambre.photo_chambre.count > 1 %}
+      <div class="grid grid-cols-3 gap-3 mb-8">
+        {% for photo in chambre.photo_chambre.all|slice:"1:4" %}
+        <div class="h-24 rounded-xl overflow-hidden bg-secondary/10 border border-secondary/20">
+          <img src="{{ photo.image.url }}" alt="Photo {{ forloop.counter }}"
+               class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Titre et localisation -->
+      <div class="mb-6">
+        <h1 class="font-heading text-3xl font-bold text-primary mb-2">
+          {{ chambre.titre }}
+        </h1>
+        <p class="text-gray-500 flex items-center gap-1">
+          <span>📍</span>
+          {{ chambre.cite.adresse }}{% if chambre.cite.adresse %}, {% endif %}
+          {{ chambre.cite.quartier }}, {{ chambre.cite.ville }}
+        </p>
+      </div>
+
+      <!-- Description -->
+      {% if chambre.description %}
+      <div class="mb-8 bg-secondary/10 rounded-2xl p-6 border border-secondary/20">
+        <h2 class="font-heading text-lg font-bold text-primary mb-3">
+          À propos de ce logement
+        </h2>
+        <p class="text-gray-600 leading-relaxed">{{ chambre.description }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Équipements -->
+      <div class="mb-10">
+        <h2 class="font-heading text-xl font-bold text-primary mb-4">Équipements</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+
+          {% comment %}Macro-like répétition : actif = vert, inactif = grisé{% endcomment %}
+          <div class="flex items-center gap-3 px-4 py-3 rounded-xl border
+                      {% if chambre.wifi %}bg-secondary/15 border-secondary/30 text-primary
+                      {% else %}bg-gray-50 border-gray-100 text-gray-300{% endif %}">
+            <span>📶</span>
+            <span class="text-sm font-medium {% if not chambre.wifi %}line-through{% endif %}">Wifi</span>
+            {% if chambre.wifi %}<span class="ml-auto text-secondary text-xs">✓</span>{% endif %}
+          </div>
+
+          <div class="flex items-center gap-3 px-4 py-3 rounded-xl border
+                      {% if chambre.electricite %}bg-secondary/15 border-secondary/30 text-primary
+                      {% else %}bg-gray-50 border-gray-100 text-gray-300{% endif %}">
+            <span>💡</span>
+            <span class="text-sm font-medium {% if not chambre.electricite %}line-through{% endif %}">Électricité</span>
+            {% if chambre.electricite %}<span class="ml-auto text-secondary text-xs">✓</span>{% endif %}
+          </div>
+
+          <div class="flex items-center gap-3 px-4 py-3 rounded-xl border
+                      {% if chambre.eau_courante %}bg-secondary/15 border-secondary/30 text-primary
+                      {% else %}bg-gray-50 border-gray-100 text-gray-300{% endif %}">
+            <span>🚿</span>
+            <span class="text-sm font-medium {% if not chambre.eau_courante %}line-through{% endif %}">Eau courante</span>
+            {% if chambre.eau_courante %}<span class="ml-auto text-secondary text-xs">✓</span>{% endif %}
+          </div>
+
+          <div class="flex items-center gap-3 px-4 py-3 rounded-xl border
+                      {% if chambre.cuisine %}bg-secondary/15 border-secondary/30 text-primary
+                      {% else %}bg-gray-50 border-gray-100 text-gray-300{% endif %}">
+            <span>🍳</span>
+            <span class="text-sm font-medium {% if not chambre.cuisine %}line-through{% endif %}">Cuisine</span>
+            {% if chambre.cuisine %}<span class="ml-auto text-secondary text-xs">✓</span>{% endif %}
+          </div>
+
+          <div class="flex items-center gap-3 px-4 py-3 rounded-xl border
+                      {% if chambre.salle_de_bain %}bg-secondary/15 border-secondary/30 text-primary
+                      {% else %}bg-gray-50 border-gray-100 text-gray-300{% endif %}">
+            <span>🛁</span>
+            <span class="text-sm font-medium {% if not chambre.salle_de_bain %}line-through{% endif %}">Salle de bain</span>
+            {% if chambre.salle_de_bain %}<span class="ml-auto text-secondary text-xs">✓</span>{% endif %}
+          </div>
+
+          {% if chambre.superficie %}
+          <div class="flex items-center gap-3 px-4 py-3 rounded-xl border
+                      bg-primary/5 border-primary/20 text-primary">
+            <span>📐</span>
+            <span class="text-sm font-medium">{{ chambre.superficie }} m²</span>
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+
+      <!-- Avis -->
+      <div class="mb-8">
+        <div class="flex items-center justify-between mb-5">
+          <h2 class="font-heading text-xl font-bold text-primary">
+            Avis
+            {% if nb_avis %}
+            <span class="ml-2 text-sm font-normal text-gray-400">({{ nb_avis }})</span>
+            {% endif %}
+          </h2>
+          {% if note_moyenne %}
+          <div class="flex items-center gap-2 bg-secondary/20 px-3 py-1.5 rounded-full">
+            <span class="text-yellow-500 text-sm">★</span>
+            <span class="text-primary font-bold text-sm">{{ note_moyenne }}</span>
+            <span class="text-gray-400 text-xs">/5</span>
+          </div>
+          {% endif %}
+        </div>
+
+        {% if avis_list %}
+        <div class="space-y-4">
+          {% for avis in avis_list %}
+          <div class="bg-white border border-gray-100 rounded-2xl p-5">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-9 h-9 bg-secondary/30 rounded-full flex items-center
+                          justify-center text-primary font-bold text-sm">
+                {{ avis.etudiant.username|first|upper }}
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-gray-900">{{ avis.etudiant.username }}</p>
+                <div class="flex gap-0.5">
+                  {% for i in "12345" %}
+                  <span class="text-xs {% if forloop.counter <= avis.note %}text-yellow-400{% else %}text-gray-200{% endif %}">★</span>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+            {% if avis.commentaire %}
+            <p class="text-gray-600 text-sm leading-relaxed">{{ avis.commentaire }}</p>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-10 bg-gray-50 rounded-2xl border border-dashed border-gray-200">
+          <span class="text-3xl mb-2 block">💬</span>
+          <p class="text-gray-400 text-sm">Aucun avis pour l'instant.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Chambres similaires -->
+      {% if chambres_similaires %}
+      <div>
+        <h2 class="font-heading text-xl font-bold text-primary mb-5">
+          Autres chambres dans cette cité
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {% for c in chambres_similaires %}
+          <a href="{% url 'core:detail_chambre' c.pk %}"
+             class="group bg-white border border-gray-100 rounded-2xl overflow-hidden
+                    hover:border-secondary/40 hover:shadow-md transition-all duration-200">
+            <div class="h-28 bg-gradient-to-br from-primary/10 to-secondary/20
+                        flex items-center justify-center overflow-hidden">
+              {% with c.photo_chambre.first as p %}
+                {% if p %}
+                  <img src="{{ p.image.url }}" alt="{{ c.titre }}"
+                       class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                {% else %}
+                  <span class="text-3xl opacity-30">🏠</span>
+                {% endif %}
+              {% endwith %}
+            </div>
+            <div class="p-3">
+              <p class="text-sm font-semibold text-gray-900 truncate">{{ c.titre }}</p>
+              <p class="text-primary font-bold text-sm">{{ c.prix_mensuel|floatformat:0 }} FCFA<span class="text-gray-400 font-normal text-xs">/mois</span></p>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+
+    <!-- ═══════════════════════════════════
+         Colonne latérale sticky
+    ════════════════════════════════════ -->
+    <div class="lg:col-span-1">
+      <div class="sticky top-24 space-y-4">
+
+        <!-- Card prix / réservation -->
+        <div class="bg-white border border-secondary/30 rounded-2xl p-6 shadow-sm">
+
+          <!-- Prix -->
+          <div class="mb-5 pb-5 border-b border-gray-100">
+            <span class="text-3xl font-bold text-primary">
+              {{ chambre.prix_mensuel|floatformat:0 }} FCFA
+            </span>
+            <span class="text-gray-400 text-sm">/mois</span>
+          </div>
+
+          <!-- Infos cité -->
+          <div class="text-sm text-gray-500 mb-5 space-y-1.5">
+            <p class="flex items-center gap-2">
+              <span class="text-secondary">🏘️</span> {{ chambre.cite.nom }}
+            </p>
+            <p class="flex items-center gap-2">
+              <span class="text-secondary">📍</span> {{ chambre.cite.quartier }}, {{ chambre.cite.ville }}
+            </p>
+          </div>
+
+          {% if user.is_authenticated and user.est_etudiant %}
+            <a href="#reserver"
+               class="block text-center bg-primary hover:bg-primary/90 text-white
+                      font-semibold py-3 px-6 rounded-xl transition-colors duration-200 mb-3">
+              📋 Réserver cette chambre
+            </a>
+            <a href="#contacter"
+               class="block text-center border-2 border-secondary text-primary
+                      hover:bg-secondary/10 font-semibold py-3 px-6 rounded-xl
+                      transition-colors duration-200">
+              ✉️ Contacter le propriétaire
+            </a>
+          {% elif not user.is_authenticated %}
+            <a href="{% url 'users:connexion' %}"
+               class="block text-center bg-primary hover:bg-primary/90 text-white
+                      font-semibold py-3 px-6 rounded-xl transition-colors duration-200">
+              🔒 Se connecter pour réserver
+            </a>
+          {% endif %}
+        </div>
+
+        <!-- Card propriétaire + message -->
+        <div class="bg-white border border-secondary/30 rounded-2xl p-6 shadow-sm">
+          <h3 class="font-semibold text-primary mb-4">Propriétaire</h3>
+
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-11 h-11 bg-secondary/30 rounded-full flex items-center
+                        justify-center text-primary font-bold text-lg">
+              {{ chambre.cite.proprietaire.username|first|upper }}
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-gray-900">
+                {{ chambre.cite.proprietaire.username }}
+              </p>
+              <p class="text-xs text-secondary font-medium">✓ Propriétaire vérifié</p>
+            </div>
+          </div>
+
+          {% if user.is_authenticated and user.est_etudiant %}
+          <div id="contacter" class="mt-4 pt-4 border-t border-gray-100">
+            <h4 class="text-sm font-semibold text-primary mb-3">Envoyer un message</h4>
+            <form method="POST" action="#" class="space-y-3">
+              {% csrf_token %}
+              <textarea name="contenu" rows="3"
+                        placeholder="Bonjour, je suis intéressé par votre chambre..."
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm
+                               resize-none focus:outline-none focus:ring-2 focus:ring-secondary/60
+                               placeholder-gray-300"></textarea>
+              <button type="submit"
+                      class="w-full bg-primary hover:bg-primary/90 text-white
+                             font-semibold py-2.5 px-4 rounded-xl text-sm
+                             transition-colors duration-200">
+                Envoyer →
+              </button>
+            </form>
+          </div>
+          {% else %}
+          <a href="{% url 'users:connexion' %}"
+             class="block text-center text-sm text-primary hover:text-primary/80
+                    font-medium mt-3 transition-colors">
+            Connectez-vous pour contacter le propriétaire →
+          </a>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+    <!-- fin colonne latérale -->
+
+  </div>
+</div>
+{% endblock %}

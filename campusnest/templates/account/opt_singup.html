@@ -1,0 +1,48 @@
+{% extends "campusnest/emails/base_email.html" %}
+{% load i18n %}
+{% block subject %}{% trans "Vérifiez votre adresse email — BTP Sentinel" %}{% endblock %}
+
+{% block greeting %}{% trans "Bonjour" %}, {{ email }}{% endblock %}
+
+{% block email_title %}{% trans "Bienvenue sur BTP Sentinel 🎉" %}{% endblock %}
+
+{% block content %}
+  <p style="margin: 0 0 24px 0; font-family: 'Plus Jakarta Sans', Arial, sans-serif; font-size: 16px; font-weight: 400; color: #1e293b; line-height: 1.6">
+    {% blocktrans %} Merci de nous avoir rejoints ! Votre compte a été créé avec succès. 
+    Pour commencer à reserver votre logement en toute sérénité, veuillez valider votre adresse email <strong>{{ email }}</strong> avec le code ci-dessous.{% endblocktrans %}
+  </p>
+
+  <div style="background-color: #f8fafc; border: 2px #cbd5e1; border-radius: 12px; padding: 32px; text-align: center; margin-bottom: 32px;">
+    <p style="margin: 0 0 10px 0; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: #64748b; font-weight: 600;">
+        {% trans "Votre code de vérification" %}
+    </p>
+    <p style="margin: 0; font-size: 42px; font-weight: 800; letter-spacing: 8px; color: hsla(154, 42%, 28%, 1); font-family: 'Courier New', Courier, monospace;">
+        {{ code }}
+    </p>
+    <p style="margin: 12px 0 0 0; font-size: 13px; color: #94a3b8;">
+        {% blocktrans %} Valable pendant <strong>{{ otp_ttl_minutes }} minutes</strong> {% endblocktrans %}
+    </p>
+  </div>
+
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 32px;">
+    <tr>
+      <td align="center">
+        <a href="{{ login_url }}" style="display: inline-block; padding: 12px 24px; background-color: hsla(154, 42%, 28%, 1); border-radius: 8px; font-family: 'Plus Jakarta Sans', Arial, sans-serif; font-size: 16px; font-weight: 600; color: #ffffff; text-decoration: none;">
+          {% trans "Accéder à mon espace personnel" %}
+        </a>
+      </td>
+    </tr>
+  </table>
+
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 32px;">
+    <tr>
+      <td style="padding: 16px;">
+          <p style="margin: 0; font-family: 'Plus Jakarta Sans', Arial, sans-serif; font-size: 14px; color: #64748b; line-height: 1.6;">
+                {% blocktrans %} Si vous n'êtes pas à l'origine de cette inscription sur {{ domain }}, vous pouvez ignorer cet email en toute sécurité.{% endblocktrans %}
+            </p>
+      </td>
+    </tr>
+  </table>
+
+
+{% endblock %}

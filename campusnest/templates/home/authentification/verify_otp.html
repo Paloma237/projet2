@@ -1,0 +1,170 @@
+{% extends "btp-sentinel/home/pages/auth/base_auth.html" %}
+{% load static i18n %}
+  {% block title %}BTP - Sentinel</title> {% endblock %}
+{% block content %}
+<main class="flex min-h-screen">
+
+  {# ── Panneau gauche (décoratif) ── #}
+  <section class="bg-primary text-primary-foreground relative hidden w-[42%] flex-col p-12 lg:flex overflow-hidden sticky top-0 h-screen">
+    <div class="flex items-center gap-2">
+      <span class="font-jakarta text-2xl font-bold tracking-tight">
+        <a href="{% url 'home:landing_page' %}"> BTP Sentinel </a>
+      </span>
+    </div>
+    <div class="z-4 flex flex-1 flex-col items-center justify-center space-y-6">
+      <h1 class="font-dm-serif text-4xl leading-tight">
+        "Votre projet au pays, avec la sérénité d'ici."
+      </h1>
+      <p class="font-jakarta max-w-sm leading-relaxed opacity-80">
+        Suivez vos chantiers en temps réel, gérez vos budgets et sécurisez
+        vos investissements immobiliers en Afrique.
+      </p>
+    </div>
+    <div class="absolute right-0 bottom-0">
+        <svg class="w-62.5 text-gray-400" viewBox="0 0 187 209" fill="currentColor"
+             xmlns="http://www.w3.org/2000/svg">
+            <path d="M254.719 113.478C254.719 118.696 250.578 121.85 245.451 121.85C242.288 121.85 239.78 120.328 237.598 118.153L131.174 21.5195C129.979 20.3229 128.667 19.887 127.252 19.887C125.94 19.887 124.74 20.3229 123.437 21.5195L17.1208 118.153C14.8318 120.328 12.3242 121.85 9.26758 121.85C4.14529 121.85 0 118.696 0 113.478C0 110.218 1.20032 108.154 3.27063 106.304L41.0016 72.0672V7.82401C41.0016 3.04241 44.0536 0 48.8502 0H63.133C67.8226 0 71.0933 3.04241 71.0933 7.82401V44.7828L114.277 5.43089C118.092 1.84585 122.781 0.111309 127.359 0.111309C131.942 0.111309 136.52 1.85049 140.447 5.43553L251.448 106.304C253.411 108.154 254.719 110.218 254.719 113.478ZM223.534 204.676C223.534 219.786 214.373 228.594 199.002 228.594H154.836V151.304C154.836 146.305 151.459 143.049 146.444 143.049H107.95C102.934 143.049 99.6637 146.305 99.6637 151.304V228.594H55.6101C40.2386 228.594 31.185 219.786 31.185 204.676V125.11L123.763 41.9538C124.963 40.8685 126.271 40.3259 127.578 40.3259C128.778 40.3259 129.979 40.8685 131.286 42.0651L223.534 125.653V204.676Z"
+                  fill="#1C4D38"></path>
+        </svg>
+    </div>
+  </section>
+
+  {# ── Panneau droit (formulaire) ── #}
+  <section class="flex w-full flex-1 flex-col items-center justify-center px-6 py-12 lg:px-20">
+    <div class="w-full max-w-120 space-y-6">
+
+      {# En-tête dynamique selon le purpose #}
+      <header class="space-y-2">
+        <h2 class="font-dm-serif text-3xl leading-tight text-neutral-700">
+          {% if purpose == "password_reset_verification" %}
+            {% trans "Réinitialisez votre mot de passe" %}
+          {% elif purpose == "login_verification" %}
+            {% trans "Vérifiez votre identité" %}
+          {% else %}
+            {% trans "Vérifiez votre adresse email" %}
+          {% endif %}
+        </h2>
+        <p class="font-jakarta max-w-lg text-base text-gray-500">
+          {% blocktrans with email=masked_email %}
+            Nous avons envoyé un code à 6 chiffres à
+            <strong class="text-neutral-700">{{ email }}</strong>.
+          {% endblocktrans %}
+        </p>
+      </header>
+
+      {# Notification code envoyé #}
+      {% if otp_just_sent %}
+        <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+          {% trans "Code envoyé ! Vérifiez votre boîte mail." %}
+        </div>
+      {% endif %}
+
+      {# Erreurs globales du formulaire #}
+      {% if form.non_field_errors %}
+        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+          {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {# Formulaire OTP #}
+      <form id="otp-form" method="POST" action="" class="space-y-6">
+        {% csrf_token %}
+
+        {# Le JS assemble les 6 chiffres et les injecte ici avant soumission #}
+        <input type="hidden" name="code" id="otp-code-hidden"/>
+
+        <div>
+          <label for="digit-1" class="custom-label">
+            {% trans "Code de vérification" %}
+          </label>
+
+          <div class="flex items-center gap-3">
+            <input type="text" id="digit-1" class="input-otp custom-input"
+                   inputmode="numeric" pattern="\d*" maxlength="1"
+                   autocomplete="one-time-code"/>
+            <input type="text" id="digit-2" class="input-otp custom-input"
+                   inputmode="numeric" pattern="\d*" maxlength="1"/>
+            <input type="text" id="digit-3" class="input-otp custom-input"
+                   inputmode="numeric" pattern="\d*" maxlength="1"/>
+            <input type="text" id="digit-4" class="input-otp custom-input"
+                   inputmode="numeric" pattern="\d*" maxlength="1"/>
+            <input type="text" id="digit-5" class="input-otp custom-input"
+                   inputmode="numeric" pattern="\d*" maxlength="1"/>
+            <input type="text" id="digit-6" class="input-otp custom-input"
+                   inputmode="numeric" pattern="\d*" maxlength="1"/>
+          </div>
+
+          {% if form.code.errors %}
+            <p class="invalid-input-msg mt-1">{{ form.code.errors.0 }}</p>
+          {% endif %}
+
+          <p class="mt-1 text-xs text-gray-400">
+            {% trans "Le code expire dans 5 minutes." %}
+          </p>
+        </div>
+
+        <button type="submit" class="btn-primary w-full text-base">
+          {% trans "Continuer" %}
+        </button>
+      </form>
+
+      <div class="flex flex-col items-center gap-1">
+        <button
+          id="resend-btn"
+          type="button"
+          data-url="{{ resend_url }}"
+          data-purpose="{{ purpose }}"
+          data-otp-just-sent="{% if otp_just_sent %}true{% else %}false{% endif %}"
+          class="font-jakarta text-sm text-primary transition-colors duration-300
+                     hover:text-primary-accent disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {% trans "Renvoyer un nouveau code" %}
+        </button>
+        <p id="resend-timer" class="hidden text-xs text-gray-400">
+          {% trans "Disponible dans" %} <span id="countdown">60</span>s
+        </p>
+        <p id="resend-feedback" class="hidden text-xs"></p>
+      </div>
+
+      {# Lien retour contextuel #}
+      <div class="text-center">
+        {% if purpose == "password_reset_verification" %}
+          <a href="{% url 'auth:password_reset_request' %}"
+             class="font-jakarta text-sm text-gray-500 hover:underline">
+            ← {% trans "Retour à la réinitialisation" %}
+          </a>
+        {% elif purpose == "login_verification" %}
+          <a href="{% url 'auth:login' %}"
+             class="font-jakarta text-sm text-gray-500 hover:underline">
+            ← {% trans "Retour à la connexion" %}
+          </a>
+        {% else %}
+          <a href="{% url 'auth:register' %}"
+             class="font-jakarta text-sm text-gray-500 hover:underline">
+            ← {% trans "Retour à l'inscription" %}
+          </a>
+        {% endif %}
+      </div>
+
+      <footer class="text-center">
+        <p class="font-jakarta text-sm leading-relaxed text-gray-500">
+          {% blocktrans %}
+            En continuant, vous reconnaissez avoir compris et accepté les
+            <a href="#" class="font-bold text-gray-600 hover:underline">Conditions générales</a>
+            et la
+            <a href="#" class="font-bold text-gray-600 hover:underline">Politique de confidentialité</a>.
+          {% endblocktrans %}
+        </p>
+      </footer>
+
+    </div>
+  </section>
+
+</main>
+{% endblock %}
+
+{% block js %}
+<script src="{% static 'js/auth/verify-otp.js' %}" type="module"></script>
+{% endblock %}
